@@ -148,7 +148,7 @@
                   description = "Internal backend port on 127.0.0.1. Defaults to the same value as 'port'.";
                 };
                 type = lib.mkOption {
-                  type = lib.types.enum ["serve" "funnel" "http" "tcp" "passthrough"];
+                  type = lib.types.enum ["serve" "funnel" "http" "tcp" "tls-terminated-tcp" "passthrough"];
                   default = "serve";
                   description = ''
                     How to expose the port:
@@ -156,6 +156,7 @@
                     - 'funnel': Publicly accessible TLS-terminated HTTPS reverse proxy via Tailscale Funnel.
                     - 'http': Unencrypted HTTP reverse proxy via Tailscale Serve.
                     - 'tcp': Raw TCP packet forwarding via Tailscale Serve (--tcp).
+                    - 'tls-terminated-tcp': TLS-terminated TCP forwarder via Tailscale Serve (--tls-terminated-tcp, autogen certs).
                     - 'passthrough': Direct listener in the network namespace (no Tailscale proxy, traffic routes directly to local socket).
                   '';
                 };

@@ -157,6 +157,9 @@ in {
               tcp)
                 $TAILSCALE serve --bg --tcp="$PORT" "tcp://127.0.0.1:$TARGET_PORT"
                 ;;
+              tls-terminated-tcp)
+                $TAILSCALE serve --bg --tls-terminated-tcp="$PORT" "tcp://127.0.0.1:$TARGET_PORT"
+                ;;
               passthrough)
                 echo "Port $PORT configured as direct netns passthrough (backend target: $TARGET_PORT)"
                 ;;
