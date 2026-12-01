@@ -141,18 +141,26 @@ in {
             $AUTH_FLAG \
             $EXTRA_FLAGS
 
-          echo "$PORTS_JSON" | ${pkgs.jq}/bin/jq -r '.[] | "\(.port) \(.targetPort) \(.type)"' | while read -r PORT TARGET_PORT PORT_TYPE; do
+          echo "$PORTS_JSON" | ${pkgs.jq}/bin/jq -r '.[] | [.port, .targetPort, .type, (.setPath // ""), (.target // "")] | @tsv' | while IFS=$'\t' read -r PORT TARGET_PORT PORT_TYPE SET_PATH TARGET; do
             [ -z "$PORT" ] && continue
+            TARGET_ARG="http://127.0.0.1:$TARGET_PORT"
+            if [ -n "$TARGET" ]; then
+              TARGET_ARG="$TARGET"
+            fi
+            PATH_FLAG=""
+            if [ -n "$SET_PATH" ]; then
+              PATH_FLAG="--set-path=$SET_PATH"
+            fi
             case "$PORT_TYPE" in
               serve|funnel)
                 if [ "$PORT" = "443" ]; then
-                  $TAILSCALE $PORT_TYPE --bg "http://127.0.0.1:$TARGET_PORT"
+                  $TAILSCALE $PORT_TYPE --bg $PATH_FLAG "$TARGET_ARG"
                 else
-                  $TAILSCALE $PORT_TYPE --bg --https="$PORT" "http://127.0.0.1:$TARGET_PORT"
+                  $TAILSCALE $PORT_TYPE --bg --https="$PORT" $PATH_FLAG "$TARGET_ARG"
                 fi
                 ;;
               http)
-                $TAILSCALE serve --bg --http="$PORT" "http://127.0.0.1:$TARGET_PORT"
+                $TAILSCALE serve --bg --http="$PORT" $PATH_FLAG "$TARGET_ARG"
                 ;;
               tcp)
                 $TAILSCALE serve --bg --tcp="$PORT" "tcp://127.0.0.1:$TARGET_PORT"

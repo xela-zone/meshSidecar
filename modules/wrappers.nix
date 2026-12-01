@@ -14,7 +14,7 @@
       after = [providerService];
       unitConfig.JoinsNamespaceOf = providerService;
       # doesn't change based on mesh provider
-      serviceConfig.PrivateNetwork = true;
+      serviceConfig.PrivateNetwork = lib.mkForce true;
       serviceConfig.BindPaths = ["/etc/netns/%N/resolv.conf:/etc/resolv.conf"];
     })
     cfg.services;

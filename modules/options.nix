@@ -160,6 +160,16 @@
                     - 'passthrough': Direct listener in the network namespace (no Tailscale proxy, traffic routes directly to local socket).
                   '';
                 };
+                setPath = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "Optional URL path prefix (--set-path) for serve, funnel, or http ports.";
+                };
+                target = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "Optional explicit target (e.g. a store path or URL) for serve, funnel, or http ports, overriding http://127.0.0.1:<targetPort>.";
+                };
               };
             });
             default = [];
