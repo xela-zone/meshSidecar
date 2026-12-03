@@ -188,7 +188,7 @@ in {
         RuntimeDirectory = "tailscale_%i";
         StateDirectory = "ts_mesh/%i";
         ConfigurationDirectory = "tailscale_%i";
-        TemporaryFileSystem = /etc;
+        TemporaryFileSystem = "/etc";
         BindReadOnlyPaths = concatStringsSep " " [
           "/etc/static:/etc/static"
           "/etc/os-release:/etc/os-release"
