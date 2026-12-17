@@ -26,7 +26,8 @@ in {
         JoinsNamespaceOf = "netns@%i.service";
       };
       serviceConfig = {
-        Type = "simple";
+        Type = "notify";
+        NotifyAccess = "all";
         LoadCredential =
           if cfg.oauth.enable
           then [
@@ -44,7 +45,7 @@ in {
           EXTRA_FLAGS=$(echo '${extraUpFlagsMapJSON}' | ${pkgs.jq}/bin/jq -r --arg service "$1" '.[$service] // [] | join(" ")')
           TAILSCALE="${pkgs.tailscale}/bin/tailscale -socket $RUNTIME_DIRECTORY/tailscaled.sock"
           # ${pkgs.tailscale}/bin/tailscaled -state 'mem:' &
-          ${pkgs.tailscale}/bin/tailscaled -statedir "$STATE_DIRECTORY" -socket "$RUNTIME_DIRECTORY/tailscaled.sock" &
+          NOTIFY_SOCKET= ${pkgs.tailscale}/bin/tailscaled -statedir "$STATE_DIRECTORY" -socket "$RUNTIME_DIRECTORY/tailscaled.sock" &
           TAILSCALED_PID=$!
 
           # Wait for tailscaled socket to be ready and backend state to initialize
@@ -174,6 +175,7 @@ in {
             esac
           done
 
+          ${pkgs.systemd}/bin/systemd-notify --ready
           wait "$TAILSCALED_PID"
         ''} %i";
         NoNewPrivileges = true;
