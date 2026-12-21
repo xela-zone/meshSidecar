@@ -45,7 +45,7 @@ in {
           EXTRA_FLAGS=$(echo '${extraUpFlagsMapJSON}' | ${pkgs.jq}/bin/jq -r --arg service "$1" '.[$service] // [] | join(" ")')
           TAILSCALE="${pkgs.tailscale}/bin/tailscale -socket $RUNTIME_DIRECTORY/tailscaled.sock"
           # ${pkgs.tailscale}/bin/tailscaled -state 'mem:' &
-          NOTIFY_SOCKET= ${pkgs.tailscale}/bin/tailscaled -statedir "$STATE_DIRECTORY" -socket "$RUNTIME_DIRECTORY/tailscaled.sock" &
+          NOTIFY_SOCKET= ${pkgs.tailscale}/bin/tailscaled${lib.optionalString cfg.noLogsNoSupport " --no-logs-no-support"} -statedir "$STATE_DIRECTORY" -socket "$RUNTIME_DIRECTORY/tailscaled.sock" &
           TAILSCALED_PID=$!
 
           # Wait for tailscaled socket to be ready and backend state to initialize

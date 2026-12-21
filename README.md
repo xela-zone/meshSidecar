@@ -167,6 +167,7 @@ services.meshSidecar.services.promtail = {
 ## Advanced Options
 
 ### Tailscale Behavior
+- `noLogsNoSupport` (`bool`, default `true`): Passes `--no-logs-no-support` to sidecar `tailscaled` daemons to disable `logtail` telemetry uploads to `log.tailscale.com` (local `journald` output is unaffected).
 - `enableSSH` (`bool`, default `false`): By default, Tailscale SSH is disabled inside sidecars. Set to `true` to pass `--ssh` during `tailscale up`.
 - `extraUpFlags` (`listOf str`, default `[]`): Extra flags passed directly to `tailscale up` (e.g. `[ "--accept-routes" ]`).
 - **State Persistence:** Tailscale states are automatically persisted per service under `/var/lib/ts_mesh/<service>`.

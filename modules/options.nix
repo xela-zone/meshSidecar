@@ -14,6 +14,14 @@
       default = "tailscale";
     };
 
+    noLogsNoSupport = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether to pass --no-logs-no-support to tailscaled to disable logtail telemetry uploads to log.tailscale.com (local journald logs remain unaffected).
+      '';
+    };
+
     # TODO: support providing multiple, tied to service. support multiple mesh providers at once?
     authKeyFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
