@@ -14,6 +14,18 @@
   dhcpRouter = builtins.elemAt (builtins.split "/" cfg.bridgeCidr) 0;
   dhcpStart = builtins.elemAt cfg.dhcpRange 0;
   dhcpEnd = builtins.elemAt cfg.dhcpRange 1;
+
+  meshLib = import ./lib.nix {inherit lib;};
+  effectivePorts = meshLib.getEffectivePorts cfg.services dhcpRouter;
+  proxyOnlyServices = lib.filterAttrs (_: s: s.proxyOnly) cfg.services;
+  proxyOnlyRules = lib.concatLists (lib.mapAttrsToList (name: svc:
+    map (p: {
+      ip = svc.ip;
+      port = p.targetPort;
+    }) (lib.filter (p: lib.elem p.type ["serve" "funnel" "http"]) effectivePorts.${name}))
+  proxyOnlyServices);
+  mkAllowRules = action:
+    lib.concatMapStringsSep "\n" (r: "${iptables} ${action} INPUT -i ${cfg.bridgeName} -p tcp -s ${r.ip} --dport ${toString r.port} -j ACCEPT") proxyOnlyRules;
 in {
   config = lib.mkIf cfg.enable {
     boot.kernel.sysctl."net.ipv4.ip_forward" = true;
@@ -67,6 +79,7 @@ in {
             ${iptables} -A FORWARD -i "$OUTBOUND_IF" -o ${cfg.bridgeName} -j DROP
             # Allow DHCP (N.B. -I for accept to handle nixos-fw being active)
             ${iptables} -I INPUT -i ${cfg.bridgeName} -p udp --dport 67 -j ACCEPT
+            ${mkAllowRules "-I"}
             ${iptables} -A INPUT -i ${cfg.bridgeName} -j DROP
             # Clean stale leases on bridge startup to avoid IP exhaustion
             rm -f /run/systemdbridge/udhcpd.leases
@@ -104,6 +117,7 @@ in {
               ${iptables} -D FORWARD -i "$OUTBOUND_IF" -o ${cfg.bridgeName} -j DROP
             fi
             ${iptables} -D INPUT -i ${cfg.bridgeName} -p udp --dport 67 -j ACCEPT
+            ${mkAllowRules "-D"}
             ${iptables} -D INPUT -i ${cfg.bridgeName} -j DROP
           ''
         }";

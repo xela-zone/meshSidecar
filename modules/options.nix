@@ -123,6 +123,7 @@
             default = null;
             description = "Hostname to use on the mesh network. Defaults to service name.";
           };
+          proxyOnly = lib.mkEnableOption "standalone sidecar mode without wrapping a system unit (proxies to the host bridge IP, e.g. for systemd --user services)";
           servePort = lib.mkOption {
             type = lib.types.nullOr lib.types.port;
             default = null;

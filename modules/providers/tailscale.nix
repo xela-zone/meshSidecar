@@ -7,15 +7,20 @@
   cfg = config.services.meshSidecar;
   meshLib = import ../lib.nix {inherit lib;};
 
+  bridgeIp = builtins.elemAt (builtins.split "/" cfg.bridgeCidr) 0;
   meshNameMapJSON = builtins.toJSON (meshLib.getMeshNames cfg.services);
-  effectivePortsMapJSON = builtins.toJSON (meshLib.getEffectivePorts cfg.services);
+  effectivePortsMapJSON = builtins.toJSON (meshLib.getEffectivePorts cfg.services bridgeIp);
   enableSSHMapJSON = builtins.toJSON (meshLib.getEnableSSH cfg.services);
   extraUpFlagsMapJSON = builtins.toJSON (meshLib.getExtraUpFlags cfg.services);
+
+  proxyOnlyNames = lib.attrNames (lib.filterAttrs (_: s: s.proxyOnly) cfg.services);
 
   writeDash = pkgs.writers.writeDash;
   concatStringsSep = pkgs.lib.concatStringsSep;
 in {
   config = lib.mkIf (cfg.enable && cfg.provider == "tailscale") {
+    systemd.targets.multi-user.wants = map (name: "tailscale@${name}.service") proxyOnlyNames;
+
     systemd.services."tailscale@" = {
       enable = true;
       partOf = ["%i.service"];

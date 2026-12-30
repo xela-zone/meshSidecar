@@ -7,6 +7,8 @@
 
   providerService = "tailscale@%N.service";
 
+  wrappedServices = lib.filterAttrs (_: serviceConfig: !serviceConfig.proxyOnly) cfg.services;
+
   serviceOverrides =
     lib.mapAttrs (serviceName: serviceConfig: {
       bindsTo = [providerService];
@@ -17,7 +19,7 @@
       serviceConfig.PrivateNetwork = lib.mkForce true;
       serviceConfig.BindPaths = ["/etc/netns/%N/resolv.conf:/etc/resolv.conf"];
     })
-    cfg.services;
+    wrappedServices;
 in {
   config = lib.mkIf cfg.enable {
     systemd.services = serviceOverrides;
