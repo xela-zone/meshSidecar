@@ -147,7 +147,7 @@ in {
             $AUTH_FLAG \
             $EXTRA_FLAGS
 
-          echo "$PORTS_JSON" | ${pkgs.jq}/bin/jq -r '.[] | [.port, .targetPort, .type, (.setPath // ""), (.target // "")] | @tsv' | while IFS=$'\t' read -r PORT TARGET_PORT PORT_TYPE SET_PATH TARGET; do
+          echo "$PORTS_JSON" | ${pkgs.jq}/bin/jq -r '.[] | [.port, .targetPort, .type, (.setPath // ""), (.target // "")] | join("\u001f")' | while IFS="$(printf '\037')" read -r PORT TARGET_PORT PORT_TYPE SET_PATH TARGET; do
             [ -z "$PORT" ] && continue
             TARGET_ARG="http://127.0.0.1:$TARGET_PORT"
             if [ -n "$TARGET" ]; then
